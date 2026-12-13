@@ -1,107 +1,59 @@
-import axios from "axios"
-import React, { useState } from "react"
-import { Link } from "react-router-dom"
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../supabase";
 
 const Signup = () => {
-    // declare the states here 
-    const [username, setUsername] = useState("")
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const [show, setShow] = useState(false)
-    const [phone, setPhone] = useState("")
-    const [strength, setStrength] = useState("")
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ username: "", email: "", password: "", phone: "" });
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const strength = form.password.length < 6 ? "too short" : form.password.length < 8 ? "medium" : "strong";
 
-    const [loading, setLoading] = useState("")
-    const [success, setSuccess] = useState("")
-    const [error, setError] = useState("")
-    // function to handle submit 
-    const handlesubmit = async (e) => {
-        e.preventDefault()
-        setLoading("please wait...")
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setSuccess("");
+    try {
+      const { username, email, password, phone } = form;
+      const taken = await supabase.rpc("username_taken", { name: username });
+      if (taken.error) throw taken.error;
+      if (taken.data) throw new Error("That username is already taken");
 
-        // create empty digital envelope to store user inputs 
-        const formdata = new FormData()
-        // append/add 
-        formdata.append("username", username)
-        formdata.append("email", email)
-        formdata.append("password", password)
-        formdata.append("phone", phone)
-        try {
-            const response = await axios.post("https://higgs.alwaysdata.net/api/signup", formdata)
-            setSuccess(response.data.message)
-            setLoading("")
-        }
-        catch (error) {
-            setError(error.message)
-            setLoading("")
-
-        }
-
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { username, phone } } });
+      if (error) throw error;
+      // With email confirmation on, an existing email returns a user with no identities
+      if (data.user?.identities?.length === 0) throw new Error("An account with that email already exists");
+      if (data.session) return navigate("/");
+      setSuccess("Account created. Check your email to confirm it.");
+    } catch (err) {
+      setError(err.message);
     }
-    const checkPasswordStrength = (password) => {
-        if (password.length < 4) {
-            setStrength("weak");
-        }
-        else if (
-            password.length < 8
-        ) {
-            setStrength("medium");
+    setBusy(false);
+  };
 
-        }
-        else {
-            setStrength("strong");
-        }
-    };
+  return (
+    <div className="auth-page">
+      <div className="auth-box">
+        <h1>Sign up</h1>
+        <p className="text-danger mb-2" role="alert">{error}</p>
+        <p className="text-success mb-2">{success}</p>
+        <form onSubmit={submit}>
+          <input required pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, numbers or _" className="form-control mb-2" placeholder="👤 Username" value={form.username} onChange={set("username")} />
+          <input required type="email" className="form-control mb-2" placeholder="✉️ Email" value={form.email} onChange={set("email")} />
+          <input required minLength={6} type={show ? "text" : "password"} className="form-control mb-1" placeholder="🔒 Password" value={form.password} onChange={set("password")} />
+          {form.password && <small className="d-block text-start">Password strength: {strength}</small>}
+          <label className="d-block text-start mb-2"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
+          <input type="tel" className="form-control mb-3" placeholder="📞 Phone" value={form.phone} onChange={set("phone")} />
+          <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Please wait..." : "Sign up"}</button>
+        </form>
+        <p>Already have an account? <Link to="/signin">Sign in</Link></p>
+      </div>
+    </div>
+  );
+};
 
-
-    return (
-        <div className="auth-page">
-            <div className="auth-box">
-                <h1>Signup</h1>
-                {/* bind the states  */}
-                <h2 className="text-warning">{loading}</h2>
-                <h2 className="text-success">{success}</h2>
-                <h2 className="text-danger">{error}</h2>
-                <form action="" onSubmit={handlesubmit}>
-                    {/* <input type="password" className="form-control" placeholder="Enter password" onChange={(e) => setPassword(e.target.value)} /><br /> */}
-                    <input type="text" className="form-control" placeholder=" 👤Enter username" onChange={(e) => setUsername(e.target.value)} /><br />
-                    <input type="email" className="form-control" placeholder="✉️ Enter email" onChange={(e) => setEmail(e.target.value)} /><br />
-                    <input type={show ? "text" : "password"} className="form-control" placeholder="🔒Enter password" onChange={(e) => {
-                        setPassword(e.target.value);
-                        checkPasswordStrength(e.target.value);
-                    }} /><br />
-<label className="d-block text-start mb-3"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
-                    {
-                        password && (
-                            <p
-                                style={{
-                                    color:
-                                        strength === "weak"
-                                            ? "red"
-                                            : strength === "medium"
-                                                ? "orange"
-                                                : "green"
-                                }
-
-                                }
-                            >
-                                Password Strength:{strength}
-
-                            </p>
-                        )
-                    }
-
-
-
-                    <input type="tel" className="form-control" placeholder="📞Enter phone" onChange={(e) => setPhone(e.target.value)
-
-                    } /><br />
-                    <input type="submit" value="signup" className="btn btn-primary col-md-12 " />
-                    <p>Already you have an account? <Link to="/signin">Signin</Link></p>
-                </form>
-            </div>
-
-        </div>
-    )
-}
-export default Signup
+export default Signup;

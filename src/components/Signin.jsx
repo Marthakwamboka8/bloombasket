@@ -1,78 +1,51 @@
-import axios from "axios"
-import React, { useState } from 'react'
-import { Link, useNavigate } from "react-router-dom"
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../supabase";
 
 const Signin = () => {
-    let navigate = useNavigate();
-    // declare the two states here 
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const [show, setShow] = useState(false)
+  const navigate = useNavigate();
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-
-
-    // 3 states for hosting data 
-    const [loading, setLoading] = useState("")
-    const [success, setSuccess] = useState("")
-    const [error, setError] = useState("")
-    // function to handle submit 
-    const handlesubmit = async (e) => {
-        e.preventDefault()
-        setLoading("Please wait....")
-        // create empty digital envelope to store user inputs
-        const formdata = new FormData()
-        // append/add 
-        formdata.append("email", email)
-        formdata.append("password", password)
-        try {
-            const response = await axios.post("https://higgs.alwaysdata.net/api/signin", formdata)
-            setSuccess(response.data.message)
-            setLoading("")
-            // if login / signin is successful we save user to local storage 
-            // NB: redirect user to homepage (getproduct) 
-            if (response.data.user) {
-                // login success
-                localStorage.setItem("user", JSON.stringify(response.data.user))
-                // redirect user to homepage 
-                navigate("/")
-            }
-            else {
-                // login failed 
-                setSuccess(response.data.message)
-            }
-        }
-        catch (error) {
-            setError(error.message)
-            setLoading("")
-
-        }
-
-
-
-
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const { error } = await supabase.auth.setSession(data);
+      if (error) throw error;
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
     }
-    return (
-        <div className="auth-page">
-            <div className="auth-box">
-                <h1>Signin</h1>
-                {/* bind the variables   */}
-                <h2 className="text-warning">{loading}</h2>
-                <h2 className="text-success">{success}</h2>
-                <h2 className="text-danger">{error}</h2>
+  };
 
-                <form action="" onSubmit={handlesubmit}>
-                    <input type="email" clasNetwork Error className="form-control" placeholder="✉️Enter email" onChange={(e) => setEmail(e.target.value)} /><br />
-                    <input type={show ? "text" : "password"} className="form-control" placeholder="🔒Enter password" onChange={(e) => setPassword(e.target.value)} /><br />
-<label className="d-block text-start mb-3"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
-                    <input type="submit" value="signin" className="btn btn-primary col-md-12" />
-                    <p>Do you have an account? <Link toNetwork Error
-                        ="/Signup">Signup</Link></p>
-                </form>
+  return (
+    <div className="auth-page">
+      <div className="auth-box">
+        <h1>Sign in</h1>
+        <p className="text-danger mb-2" role="alert">{error}</p>
+        <form onSubmit={submit}>
+          <input required className="form-control mb-3" placeholder="✉️ Email or username" value={login} onChange={(e) => setLogin(e.target.value)} />
+          <input required type={show ? "text" : "password"} className="form-control mb-2" placeholder="🔒 Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <label className="d-block text-start mb-3"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
+          <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Please wait..." : "Sign in"}</button>
+        </form>
+        <p>No account? <Link to="/signup">Sign up</Link></p>
+      </div>
+    </div>
+  );
+};
 
-            </div>
-
-
-        </div>
-    )
-}
-export default Signin
+export default Signin;

@@ -1,18 +1,15 @@
+import { supabase } from "../supabase";
 import React, { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 const Navbar = () => {
   const [user, setUser] = useState(null);
-  const { pathname } = useLocation();
 
   useEffect(() => {
-    setUser(JSON.parse(localStorage.getItem("user")));
-  }, [pathname]);
-
-  const logout = () => {
-    localStorage.removeItem("user");
-    setUser(null);
-  };
+    localStorage.removeItem("user"); // sign-in from the old server
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   return (
     <nav className="navbar navbar-expand-md site-header">
@@ -32,8 +29,7 @@ const Navbar = () => {
             <NavLink to="/contact" className="nav-link">Contact</NavLink>
             {user ? (
               <>
-                <span className="nav-link">👤 {user.username}</span>
-                <button onClick={logout} className="btn btn-sm btn-outline-dark">Log out</button>
+                <NavLink to="/dashboard" className="nav-link">👤 {user.user_metadata.username}</NavLink>
               </>
             ) : (
               <>

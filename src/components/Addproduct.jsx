@@ -1,3 +1,4 @@
+import { supabase } from "../supabase"
 import axios from "axios"
 import React,{useState}from 'react'
 
@@ -25,6 +26,8 @@ const Addproduct = () => {
         try{
             const response=await axios.post("https://marthahiggs.alwaysdata.net/api/addproduct",formdata)
             setSuccess(response.data.message) 
+            await supabase.from("flowers").insert({name:product_name,description:product_description,cost:product_cost})
+
             setLoading("")
         }
         catch(error){

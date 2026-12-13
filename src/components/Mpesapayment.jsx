@@ -1,3 +1,4 @@
+import { supabase } from "../supabase"
 import { useState } from "react"
 import{useLocation,useNavigate}from "react-router-dom"
 import axios from "axios"
@@ -24,6 +25,8 @@ const Mpesapayment=()=>{
             try{
                 const response=await axios.post("https://marthahiggs.alwaysdata.net/api/mpesa_payment",formdata)
                 setSuccess(response.data.message)
+                // saved to the order history when signed in
+                await supabase.from("orders").insert({product_name:singleproduct.product_name,amount:singleproduct.product_cost,phone})
                 setLoading("")
             }
             catch(error){

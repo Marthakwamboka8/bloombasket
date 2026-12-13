@@ -165,4 +165,3 @@ code {
 .site-header .nav-link { border-radius: 8px; padding: 6px 12px; }
 .site-header .nav-link.active { background: white; color: #b30059; font-weight: bold; }
 .site-header .btn.active { outline: 3px solid white; }
-.contact-page { background: linear-gradient(rgba(255,182,193,.35), rgba(255,182,193,.35)), url('/images/carousel.avif') center/cover; }
