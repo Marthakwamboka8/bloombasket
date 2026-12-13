@@ -1,142 +1,106 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+const GREETING = { role: "assistant", content: "Hi 👋 I’m your shopping assistant. Ask me anything!" };
+
+const bubble = (mine) => ({
+  alignSelf: mine ? "flex-end" : "flex-start",
+  maxWidth: "85%",
+  padding: "10px 14px",
+  borderRadius: 14,
+  background: mine ? "#007bff" : "#eee",
+  color: mine ? "white" : "black",
+  textAlign: "left",
+  whiteSpace: "pre-wrap",
+  overflowWrap: "anywhere",
+});
 
 const Chatbot = () => {
-    const [open, setOpen] = useState(false);
-    const [messages, setMessages] = useState([
-        { from: "bot", text: "Hi 👋 I’m your shopping assistant. Ask me anything!" }
-    ]);
-    const [input, setInput] = useState("");
-    const botReplies = {
-        "hi": "Hey there 👋 Welcome to our flower shop 🌸 How can I help you today?",
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([GREETING]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef(null);
 
-        "hello": "Hello 😊 Looking for fresh flowers, bouquets, or gifts?",
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, busy, open]);
 
-        "flowers": "We offer roses 🌹, tulips 🌷, lilies 🌼, orchids 🌺, sunflowers 🌻, and many more beautiful flowers.",
+  const handleSend = async (e) => {
+    e.preventDefault();
+    const text = input.trim();
+    if (!text || busy) return;
 
-        "rose": "Roses 🌹 are perfect for love, romance, anniversaries, and special gifts.",
+    const next = [...messages, { role: "user", content: text }];
+    setMessages(next);
+    setInput("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next.slice(1) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setMessages([...next, { role: "assistant", content: data.reply }]);
+    } catch {
+      setMessages([...next, { role: "assistant", content: "I couldn’t reply just now. Please try again." }]);
+    } finally {
+      setBusy(false);
+    }
+  };
 
-        "tulip": "Tulips 🌷 are elegant flowers available in many colorful varieties.",
+  return (
+    <>
+      <button
+        className="flower-chat-btn"
+        onClick={() => setOpen(!open)}
+        style={{ position: "fixed", bottom: 20, right: 20, zIndex: 1000 }}
+      >
+        {open ? "Close chat" : "🌸 Chat with us"}
+      </button>
 
-        "lily": "Lilies 🌼 are fragrant and perfect for celebrations and sympathy arrangements.",
+      {open && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 90,
+            right: 20,
+            width: "min(440px, calc(100vw - 40px))",
+            height: "min(640px, calc(100vh - 120px))",
+            background: "white",
+            border: "1px solid #ddd",
+            borderRadius: 16,
+            boxShadow: "0 12px 32px rgba(0,0,0,0.18)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            zIndex: 1000,
+            fontSize: 17,
+          }}
+        >
+          <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+            {messages.map((m, i) => (
+              <div key={i} style={bubble(m.role === "user")}>{m.content}</div>
+            ))}
+            {busy && <div style={bubble(false)}>Typing…</div>}
+            <div ref={endRef} />
+          </div>
 
-        "orchid": "Orchids 🌺 are exotic flowers that make beautiful luxury gifts.",
-
-        "sunflower": "Sunflowers 🌻 symbolize happiness, positivity, and warmth.",
-
-        "bouquet": "We create beautiful bouquets 💐 for birthdays, weddings, graduations, and special occasions.",
-
-        "wedding": "We provide wedding flower arrangements 💍 including bridal bouquets and decorations.",
-
-        "birthday": "Birthday bouquets 🎉 are available in many styles and colors.",
-
-        "delivery": "Yes 🚚 We offer flower delivery services to selected locations.",
-
-        "price": "Flower prices 💵 vary depending on the type, size, and arrangement.",
-
-        "care": "Keep flowers fresh 🌸 by changing water daily and placing them in a cool area.",
-
-        "occasion": "We have flowers for anniversaries ❤️ birthdays 🎂 weddings 💍 sympathy 🕊️ and more.",
-
-        "custom": "Yes ✨ You can request custom flower arrangements based on your favorite flowers and colors.",
-
-        "cart": "Go to the Cart page 🛒 to see your selected flowers.",
-
-        "checkout": "Click 'Proceed to Checkout' 💳 to complete your flower order.",
-
-        "products": "Browse all available flowers and bouquets in the Products page 🌸",
-
-        "default": "I can help with flowers 🌸 bouquets 💐 delivery 🚚 prices 💵 weddings 💍 and flower care 🌿"
-    };
-
-    const handleSend = () => {
-        if (!input) return;
-
-        const userMsg = { from: "user", text: input };
-        setMessages(prev => [...prev, userMsg]);
-
-        const key = input.toLowerCase();
-        const reply = botReplies[key] || botReplies.default;
-
-        setTimeout(() => {
-            setMessages(prev => [...prev, { from: "bot", text: reply }]);
-        }, 500);
-
-        setInput("");
-    };
-
-    return (
-        <>
-            {/* FLOAT BUTTON */}
-            <div
-                onClick={() => setOpen(!open)}
-                style={{
-                    position: "fixed",
-                    bottom: "20px",
-                    right: "20px",
-                    background: "black",
-                    color: "white",
-                    padding: "15px",
-                    borderRadius: "50%",
-                    cursor: "pointer",
-                    zIndex: 1000
-                }}
-            >
-               <button className="flower-chat-btn">🌸 Chat with us</button>
-            </div>
-
-            {/* CHAT WINDOW */}
-            {open && (
-                <div style={{
-                    position: "fixed",
-                    bottom: "80px",
-                    right: "20px",
-                    width: "300px",
-                    height: "400px",
-                    background: "white",
-                    border: "1px solid #ddd",
-                    borderRadius: "10px",
-                    display: "flex",
-                    flexDirection: "column",
-                    zIndex: 1000
-                }}>
-
-                    {/* messages */}
-                    <div style={{ flex: 1, padding: "10px", overflowY: "auto" }}>
-                        {messages.map((msg, i) => (
-                            <div key={i} style={{
-                                textAlign: msg.from === "user" ? "right" : "left",
-                                margin: "5px 0"
-                            }}>
-                                <span style={{
-                                    background: msg.from === "user" ? "#007bff" : "#eee",
-                                    color: msg.from === "user" ? "white" : "black",
-                                    padding: "5px 10px",
-                                    borderRadius: "10px",
-                                    display: "inline-block"
-                                }}>
-                                    {msg.text}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* input */}
-                    <div style={{ display: "flex", borderTop: "1px solid #ddd" }}>
-                        <input
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            placeholder="Ask something..."
-                            style={{ flex: 1, padding: "10px", border: "none" }}
-                        />
-                        <button onClick={handleSend} style={{ padding: "10px" }}>
-                            Send
-                        </button>
-                    </div>
-
-                </div>
-            )}
-        </>
-    );
+          <form onSubmit={handleSend} style={{ display: "flex", gap: 8, padding: 12, borderTop: "1px solid #ddd" }}>
+            <input
+              className="form-control"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask something..."
+              aria-label="Your message"
+            />
+            <button type="submit" className="btn btn-primary" disabled={busy}>Send</button>
+          </form>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default Chatbot;
