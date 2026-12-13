@@ -7,6 +7,7 @@ const Signup = () => {
     const [username, setUsername] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [show, setShow] = useState(false)
     const [phone, setPhone] = useState("")
     const [strength, setStrength] = useState("")
 
@@ -54,8 +55,8 @@ const Signup = () => {
 
 
     return (
-        <div className="row  mt-1 justify-content-center body">
-            <div className='col-md-6 card shadow'>
+        <div className="auth-page">
+            <div className="auth-box">
                 <h1>Signup</h1>
                 {/* bind the states  */}
                 <h2 className="text-warning">{loading}</h2>
@@ -65,10 +66,11 @@ const Signup = () => {
                     {/* <input type="password" className="form-control" placeholder="Enter password" onChange={(e) => setPassword(e.target.value)} /><br /> */}
                     <input type="text" className="form-control" placeholder=" 👤Enter username" onChange={(e) => setUsername(e.target.value)} /><br />
                     <input type="email" className="form-control" placeholder="✉️ Enter email" onChange={(e) => setEmail(e.target.value)} /><br />
-                    <input type="password" className="form-control" placeholder="🔒Enter password" onChange={(e) => {
+                    <input type={show ? "text" : "password"} className="form-control" placeholder="🔒Enter password" onChange={(e) => {
                         setPassword(e.target.value);
                         checkPasswordStrength(e.target.value);
                     }} /><br />
+<label className="d-block text-start mb-3"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
                     {
                         password && (
                             <p

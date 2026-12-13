@@ -9,6 +9,7 @@ import Addproduct from './components/Addproduct';
 import Getproducts from './components/Getproducts';
 import Mpesapayment from './components/Mpesapayment';
 import Home from './components/Home';
+import Contact from './components/Contact';
 import Chatbot from './components/Chatbot';
 
 
@@ -40,6 +41,7 @@ function App() {
           <Route path='/Addproduct' element={<Addproduct />} />
           <Route path='/makepayment' element={<Mpesapayment />} />
           <Route path='/' element={<Home />} />
+          <Route path='/contact' element={<Contact />} />
           <Route path='/chatbot' element={<Chatbot/>}/>
         </Routes>
       </div>

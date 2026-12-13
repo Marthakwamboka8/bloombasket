@@ -7,6 +7,7 @@ const Signin = () => {
     // declare the two states here 
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [show, setShow] = useState(false)
 
 
 
@@ -51,8 +52,8 @@ const Signin = () => {
 
     }
     return (
-        <div className="row mt-4 justify-content-center body">
-            <div className="col-md-6 card shadow p-4">
+        <div className="auth-page">
+            <div className="auth-box">
                 <h1>Signin</h1>
                 {/* bind the variables   */}
                 <h2 className="text-warning">{loading}</h2>
@@ -61,7 +62,8 @@ const Signin = () => {
 
                 <form action="" onSubmit={handlesubmit}>
                     <input type="email" clasNetwork Error className="form-control" placeholder="✉️Enter email" onChange={(e) => setEmail(e.target.value)} /><br />
-                    <input type="password" className="form-control" placeholder="🔒Enter password" onChange={(e) => setPassword(e.target.value)} /><br />
+                    <input type={show ? "text" : "password"} className="form-control" placeholder="🔒Enter password" onChange={(e) => setPassword(e.target.value)} /><br />
+<label className="d-block text-start mb-3"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
                     <input type="submit" value="signin" className="btn btn-primary col-md-12" />
                     <p>Do you have an account? <Link toNetwork Error
                         ="/Signup">Signup</Link></p>

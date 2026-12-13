@@ -1,58 +1,51 @@
-
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 const Navbar = () => {
-    const [user, setUser] = useState(null);
-    useEffect(() => {
-        const loggeduser = JSON.parse(localStorage.getItem("user"));
-        setUser(loggeduser);
-    }, []);
-    const logout = () => {
-        localStorage.removeItem("user");
-        setUser(null);
-    }
+  const [user, setUser] = useState(null);
+  const { pathname } = useLocation();
 
-    return (
-        <section class="row">
-            <div class="col-md-12" >
-                {/* <!-- a nav with navbar content  --> */}
-                <nav className="navbar navbar-expand-md header">
-                    <h1 className="navbar-brand text-dark"> Bloom Basket 🧺</h1>
-                    <button class="navbar-toggler" data-bs-target="#navbarcollapse" data-bs-toggle="collapse">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    {/* <!-- a division containing the links  --> */}
-                    <div class="collapse navbar-collapse" id="navbarcollapse">
-                        <div class="navbar-nav">
-                            <a href="/" class="nav-link" className='text-light'>Home</a>
-                            <a href="/addproduct" class="nav-link" className='text-light'>Addproduct</a>
-                            {
-                                user ? (
-                                    <>
-                                        <span className='nav-link logout'>
-                                            welcome 👤{user.username}
-                                        </span>
-                                        <button onClick={logout} className=' logout-btn:hover logout-btn'>
-                                            log out
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <a href="/signin" class="nav-link" className='text-light'>Signin</a>
-                                        <a href="/signup" class="nav-link" className='text-light'>Signup</a>
-                                    </>
+  useEffect(() => {
+    setUser(JSON.parse(localStorage.getItem("user")));
+  }, [pathname]);
 
-                                )}
+  const logout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
+  };
 
-                        </div>
-                    </div>
-                </nav>
-            </div>
-        </section>
+  return (
+    <nav className="navbar navbar-expand-md site-header">
+      <div className="container-fluid px-4">
+        <Link to="/" className="navbar-brand text-start">
+          <span className="fw-bold fs-4">🌸 Bloom Basket</span>
+          <small className="d-block">Where flowers blush and bloom</small>
+        </Link>
+        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+          <span className="navbar-toggler-icon"></span>
+        </button>
+        <div className="collapse navbar-collapse" id="menu">
+          <div className="navbar-nav ms-auto align-items-md-center gap-md-3">
+            <NavLink to="/" className="nav-link">Home</NavLink>
+            <NavLink to="/products" className="nav-link">Shop</NavLink>
+            <NavLink to="/addproduct" className="nav-link">Add product</NavLink>
+            <NavLink to="/contact" className="nav-link">Contact</NavLink>
+            {user ? (
+              <>
+                <span className="nav-link">👤 {user.username}</span>
+                <button onClick={logout} className="btn btn-sm btn-outline-dark">Log out</button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/signin" className="nav-link">Sign in</NavLink>
+                <NavLink to="/signup" className="btn btn-sm btn-danger">Sign up</NavLink>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+};
 
-
-
-    )
-}
-
-export default Navbar
+export default Navbar;

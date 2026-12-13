@@ -1,40 +1,77 @@
-import React from 'react'
+import React, { useState } from "react";
+import { Linkedin } from "react-bootstrap-icons";
+
+// Put the real social media links here
+const SOCIALS = [
+  { name: "Facebook", icon: "/images/fb.png", url: "https://www.facebook.com/profile.php?id=100092293096559" },
+  { name: "Instagram", icon: "/images/in.png", url: "https://www.instagram.com/onwongakwamboka/" },
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/martha-onwong%E2%80%99a-918643439/" },
+];
+const CONTACT_EMAIL = "marthaonwonga8@gmail.com";
+
+export const ContactForm = () => {
+  const [status, setStatus] = useState("");
+
+  const send = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    setStatus("Sending...");
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          email: form.email.value,
+          message: form.message.value,
+          _subject: "New message from Bloom Basket",
+        }),
+      });
+      const data = await res.json();
+      if (String(data.success) !== "true") throw new Error(data.message);
+      setStatus("Message sent. We will get back to you.");
+      form.reset();
+    } catch (err) {
+      setStatus(`Not sent: ${err.message}`);
+    }
+  };
+
+  return (
+    <>
+      <form onSubmit={send}>
+              <input name="email" type="email" required placeholder="Enter your email" className="form-control mb-2" />
+              <textarea name="message" required placeholder="Leave a comment" className="form-control mb-2"></textarea>
+              <button type="submit" className="btn btn-outline-danger" disabled={status === "Sending..."}>Send message</button>
+            </form>
+            <p className="mt-2 mb-0" role="status">{status}</p>
+    </>
+  );
+};
 
 const Footer = () => {
   return (
-   <div>
-     <section class="row bg-dark p-3">
-            {/* <!-- child 1 --> */}
-            <div class="col-md-4">
-                <h2 class="text-center text-white">About us</h2>
-                <p class="text-white text-center">Brighten someone’s day with fresh, handpicked blooms! 🌸 Our flower shop creates beautiful, custom arrangements perfect for birthdays, weddings, and every special moment. Enjoy same-day delivery, stunning designs, and flowers that speak from the heart—because every occasion deserves something beautiful.</p>
-            </div>
-            {/* <!-- child 2  --> */}
-            <div class="col-md-4">
-                <h2 class="text-center text-white">Contact us</h2>
-                <form action="">
-                    <input type="email" placeholder="Enter you email" class="form-control" /><br /><br />
-                    <textarea name="" id="" class="form-control" placeholder="leave a comment"></textarea><br /><br />
-                    <input type="submit" value="send message" class="btn btn-outline-danger" />
-                </form>
-            </div>
-            {/* <!-- child 3  --> */}
-            <div class="col-md-4">
-                <h2 class="text-center text-white">Stay connected</h2>
-                <a href="https://facebook.com">
-                    <img src="images/fb.png" alt=" facebook" />
-                </a>
-                <a href="https://instagram.com">
-                    <img src="images/in.png" alt="instagram" />
-                </a>
-                <a href="https://twitte.com">
-                    <img src="images/x.png" alt="x" />
-                </a>
-                <p>We take your feed back seriously and hope to keep in touch until you get your products.</p>
-            </div>
-        </section>
-   </div>
-  )
-}
+    <section id="contact" className="bg-dark text-white text-center p-4">
+      <div className="container-fluid">
+        <div className="d-flex flex-wrap">
+          <div className="col-12 col-md-4 p-2">
+            <h3>About us</h3>
+            <p>Brighten someone’s day with fresh, handpicked blooms! 🌸 We create custom arrangements for birthdays, weddings and every special moment.</p>
+          </div>
+          <div className="col-12 col-md-4 p-2">
+            <h3>Contact us</h3>
+            <ContactForm />
+          </div>
+          <div className="col-12 col-md-4 p-2">
+            <h3>Stay connected</h3>
+            {SOCIALS.map((s) => (
+              <a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="mx-1">
+                {s.icon ? <img src={s.icon} alt={s.name} width="48" height="48" /> : <Linkedin size={46} color="white" aria-label={s.name} />}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
-export default Footer
+export default Footer;

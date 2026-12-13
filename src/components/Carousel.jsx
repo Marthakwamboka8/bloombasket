@@ -11,19 +11,19 @@ const Carousel = () => {
                         {/* <!-- div with image 1  --> */}
 
                         <div class="carousel-item active">
-                            <img src="images/carousel1.avif" alt=" slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
+                            <img src="/images/carousel1.avif" alt=" slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
                         </div>
                         {/* <!-- div with image 2  --> */}
-                        <div class="carousel-item active">
-                            <img src="images/carousel.avif" alt=" slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
+                        <div class="carousel-item">
+                            <img src="/images/carousel.avif" alt=" slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
                         </div>
                         {/* <!-- div with image 3  --> */}
                         <div class="carousel-item">
-                            <img src="images/carousel2.avif" alt="slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
+                            <img src="/images/carousel2.avif" alt="slide1" style={{ height: "500px", width: "500px", objectFit: "cover" }} />
                         </div>
                         {/* <!-- div with image 4  --> */}
                         <div class="carousel-item">
-                            <img src="images/carousel3.avif" alt="slide1" style={{ height: "500px", width: "500px ", objectFit: "cover" }} />
+                            <img src="/images/carousel3.avif" alt="slide1" style={{ height: "500px", width: "500px ", objectFit: "cover" }} />
                         </div>
 
                     </div>

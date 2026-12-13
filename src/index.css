@@ -150,3 +150,19 @@ code {
 .flower-chat-btn:active {
   transform: scale(0.98);
 }
+
+.site-header { background: #e593b3; position: sticky; top: 0; z-index: 900; text-align: left; }
+.site-header small { font-size: 12px; }
+
+.auth-page { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 16px; background: #e593b3; }
+.auth-box { width: 100%; max-width: 420px; background: white; border-radius: 12px; padding: 20px 24px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.auth-box h1 { font-size: 1.8rem; }
+.auth-box h2 { font-size: 1rem; }
+.auth-box p { margin: 8px 0 0; }
+
+.product-photo { flex: 1 1 280px; max-width: 420px; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+
+.site-header .nav-link { border-radius: 8px; padding: 6px 12px; }
+.site-header .nav-link.active { background: white; color: #b30059; font-weight: bold; }
+.site-header .btn.active { outline: 3px solid white; }
+.contact-page { background: linear-gradient(rgba(255,182,193,.35), rgba(255,182,193,.35)), url('/images/carousel.avif') center/cover; }

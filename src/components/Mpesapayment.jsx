@@ -1,9 +1,10 @@
 import { useState } from "react"
-import{useLocation}from "react-router-dom"
+import{useLocation,useNavigate}from "react-router-dom"
 import axios from "axios"
 import React from "react"
 const Mpesapayment=()=>{
     const {singleproduct}=useLocation().state || {}
+    const navigate=useNavigate()
         const imagepath="https://marthahiggs.alwaysdata.net/static/images/"  
         // declare your states 
       
@@ -32,32 +33,29 @@ const Mpesapayment=()=>{
             }
         }
 
+    if(!singleproduct){
+        return <div className="p-5"><p>No product selected.</p><button className="btn btn-danger" onClick={()=>navigate("/products")}>Go to shop</button></div>
+    }
+
     return(
-      <div className="row justify-content-center">
-        <h1 className="text-success">Make payment - Lipa na mpesa</h1>
-        <div className="col-md-8 card shadow p-4">
-            
-            <img src={imagepath+singleproduct.product_photo} alt="" style={{height:"500px",objectFit:"cover"}}/>
-            <div className="card-body text-start">
-                <h3 className="text-info ">
-                    {singleproduct.product_name}
-                </h3>
+      <div className="container py-3 text-start">
+        <button type="button" className="btn btn-outline-dark mb-3" onClick={()=>navigate("/products")}>← Back to shop</button>
+        <div className="d-flex flex-wrap gap-4 justify-content-center align-items-start bg-white shadow rounded p-4">
+            <img src={imagepath+singleproduct.product_photo} alt={singleproduct.product_name} className="product-photo"/>
+            <div style={{flex:"1 1 300px",maxWidth:"440px"}}>
+                <h1 className="h3 text-success">Make payment - Lipa na M-Pesa</h1>
+                <h2 className="h4">{singleproduct.product_name}</h2>
                 <p>{singleproduct.product_description}</p>
-                <b className="text-success">ksh {singleproduct.product_cost}</b><br />
-            {/* binding the states  */}
-                <h2 className="text-warning">{loading}</h2>
-                <h2 className="text-success">{success}</h2>
-                <h2 className="text-danger">{error}</h2>
-
-        
-            <form action="" onClick={handlesubmit}>
-                    <input type="number" className="form-control" placeholder="enter number 254xxxxxxxxx" 
-                    onChange={(e)=>setPhone(e.target.value)}/><br />
-                    <button className="btn btn-success col-md-12" type="submit">Make payment</button>
-
-                      </form>
+                <p className="fw-bold text-success">KSh {singleproduct.product_cost}</p>
+                <p className="text-warning">{loading}</p>
+                <p className="text-success">{success}</p>
+                <p className="text-danger">{error}</p>
+                <form onSubmit={handlesubmit}>
+                    <input type="tel" required pattern="254[0-9]{9}" className="form-control mb-3" placeholder="254xxxxxxxxx"
+                    onChange={(e)=>setPhone(e.target.value)}/>
+                    <button className="btn btn-success w-100" type="submit">Make payment</button>
+                </form>
             </div>
-
         </div>
       </div>
     )
